@@ -1,0 +1,47 @@
+experiment: sudoku
+
+data:
+  source: kaggle
+  kaggle_path: data/sudoku-3m.csv
+  train_split: easy  # puzzles solvable with 7 strategies, no backtracking
+  test_easy_split: easy_held_out
+  test_hard_split: hard  # requires backtracking
+  seq_len: 81  # 9x9 grid
+
+model:
+  mdm:
+    type: mdm
+    size: 6M
+    hidden_dim: 256
+    num_layers: 4
+    num_heads: 4
+    dropout: 0.1
+    max_seq_len: 81
+    pos_embedding: learned
+    vocab_size: 10  # 0=mask, 1-9=digits
+  arm:
+    type: arm
+    size: 42M
+    hidden_dim: 512
+    num_layers: 8
+    num_heads: 8
+    dropout: 0.1
+    max_seq_len: 81
+    pos_embedding: learned
+    vocab_size: 10
+
+training:
+  learning_rate: 0.001
+  batch_size: 128
+  num_epochs: 300
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  scheduler: cosine
+
+inference:
+  num_steps: 50
+  gumbel_noise_coeff: 0.5
+  strategies:
+    - vanilla
+    - top_prob
+    - top_prob_margin

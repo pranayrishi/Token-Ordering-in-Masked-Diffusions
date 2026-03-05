@@ -1,0 +1,72 @@
+# MacBook Full Reproduction Configuration
+# Optimized for Apple Silicon (M1/M2/M3) or CPU
+# Expected runtime: 1-3 days depending on hardware
+
+# This configuration achieves similar results to the paper
+# by using longer training with a slightly smaller model
+
+experiment: macbook_full_reproduction
+
+device: auto  # Will use MPS on Apple Silicon, CPU otherwise
+
+# L&O-NAE-SAT Experiments (Table 1)
+lo_nae_sat:
+  data:
+    configs:
+      - [25, 275]
+      - [30, 270]
+      - [40, 260]
+      - [50, 250]
+    alphabet_size: 2
+    num_train: 50000    # Reduced from 100K but still sufficient
+    num_test: 5000
+  
+  model:
+    hidden_dim: 384     # Reduced from 512 for faster training
+    num_layers: 4       # Reduced from 6
+    num_heads: 6
+    pos_embedding: rope
+    vocab_size: 4
+    max_seq_len: 512
+  
+  training:
+    batch_size: 32      # Smaller batch for memory efficiency
+    learning_rate: 0.0004
+    min_learning_rate: 0.00004
+    num_iterations: 15000  # More iterations to compensate for smaller model
+    warmup_steps: 500
+    eval_interval: 1000
+    save_interval: 5000
+  
+  inference:
+    num_steps: 50
+    strategies:
+      - vanilla
+      - top_prob_margin
+
+# Sudoku Experiments (Table 2)
+sudoku:
+  model:
+    mdm:
+      hidden_dim: 192   # ~3M params (paper uses 6M)
+      num_layers: 4
+      num_heads: 4
+      pos_embedding: learned
+      vocab_size: 10
+      max_seq_len: 81
+  
+  training:
+    batch_size: 64
+    learning_rate: 0.001
+    num_iterations: 50000  # Long training for accuracy
+    eval_interval: 5000
+    save_interval: 10000
+  
+  inference:
+    num_steps: 50
+    gumbel_noise_coeff: 0.5
+
+# Estimated runtimes on M1/M2 MacBook Pro:
+# - L&O-NAE-SAT (per config): ~4-6 hours
+# - Sudoku MDM: ~8-12 hours
+# - Total for basic reproduction: ~24-36 hours

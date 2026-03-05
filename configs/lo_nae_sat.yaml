@@ -1,0 +1,48 @@
+experiment: lo_nae_sat
+
+data:
+  configs:
+    - N: 20
+      P: 280
+    - N: 25
+      P: 275
+    - N: 30
+      P: 270
+    - N: 40
+      P: 260
+    - N: 50
+      P: 250
+    - N: 100
+      P: 200
+  alphabet_size: 2  # m=2 (binary, gives 75% naive accuracy)
+  num_train: 100000
+  num_test: 10000
+  pad_to_seq_len: 512
+  pad_token: 2
+
+model:
+  type: mdm
+  size: 19M
+  hidden_dim: 512
+  num_layers: 6
+  num_heads: 8
+  dropout: 0.1
+  max_seq_len: 512
+  pos_embedding: rope  # RoPE for L&O-NAE-SAT per Appendix C.2.1
+  vocab_size: 4  # 0=mask, 1-2=latent values, 3=pad (or adjust based on m)
+
+training:
+  learning_rate: 0.0004
+  min_learning_rate: 0.00004
+  batch_size: 64
+  num_iterations: 2000  # 2x10^3 for model, 5x10^4 for proxy
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  scheduler: cosine
+
+inference:
+  num_steps: 50
+  strategies:
+    - vanilla
+    - top_prob
+    - top_prob_margin

@@ -1,0 +1,43 @@
+experiment: zebra
+
+data:
+  source: shah_et_al_2024
+  seq_len: 125  # Approximate, adjust based on actual representation
+
+model:
+  mdm:
+    type: mdm
+    size: 19M
+    hidden_dim: 512
+    num_layers: 6
+    num_heads: 8
+    dropout: 0.1
+    max_seq_len: 128
+    pos_embedding: learned
+    vocab_size: 50  # Adjust based on actual encoding
+  arm:
+    type: arm
+    size: 42M
+    hidden_dim: 512
+    num_layers: 8
+    num_heads: 8
+    dropout: 0.1
+    max_seq_len: 128
+    pos_embedding: learned
+    vocab_size: 50
+
+training:
+  learning_rate: 0.001
+  batch_size: 128
+  num_epochs: 300
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  scheduler: cosine
+
+inference:
+  num_steps: 50
+  gumbel_noise_coeff: 0.5
+  strategies:
+    - vanilla
+    - top_prob
+    - top_prob_margin
